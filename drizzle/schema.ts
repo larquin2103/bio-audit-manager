@@ -32,6 +32,8 @@ export const leads = mysqlTable("leads", {
   name: text("name"),
   source: varchar("source", { length: 100 }).default("website").notNull(),
   googleSheetsRowId: varchar("googleSheetsRowId", { length: 100 }),
+  lastEmailSentAt: timestamp("lastEmailSentAt"),
+  lastEmailTemplate: varchar("lastEmailTemplate", { length: 100 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
