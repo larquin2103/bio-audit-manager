@@ -2,25 +2,27 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Mail, CheckCircle } from 'lucide-react';
+import { Mail, CheckCircle, Loader2 } from 'lucide-react';
+import { trpc } from '@/lib/trpc';
+import { toast } from 'sonner';
 
 interface EmailCaptureModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onEmailSubmitted: (email: string) => void;
   price: string;
 }
 
 export default function EmailCaptureModal({
   isOpen,
   onClose,
-  onEmailSubmitted,
   price,
 }: EmailCaptureModalProps) {
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const captureLead = trpc.leads.captureLead.useMutation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,28 +35,46 @@ export default function EmailCaptureModal({
       return;
     }
 
-    setIsLoading(true);
+    try {
+      const result = await captureLead.mutateAsync({
+        email,
+        name: name || undefined,
+      });
 
-    // Simular envío de email (en producción, esto iría a un backend)
-    setTimeout(() => {
-      setIsLoading(false);
-      setIsSubmitted(true);
+      if (result.success) {
+        setIsSubmitted(true);
+        toast.success('Email capturado exitosamente');
 
-      // Guardar email en localStorage para referencia
-      localStorage.setItem('bioAuditEmail', email);
+        // Guardar email en localStorage para referencia
+        localStorage.setItem('bioAuditEmail', email);
 
-      // Llamar callback después de 2 segundos
-      setTimeout(() => {
-        onEmailSubmitted(email);
-        setIsSubmitted(false);
-        setEmail('');
-        onClose();
-      }, 2000);
-    }, 800);
+        // Redirigir a Stripe después de 2 segundos
+        setTimeout(() => {
+          window.location.href = `https://buy.stripe.com/example?email=${encodeURIComponent(email)}`;
+        }, 2000);
+      } else {
+        setError(result.message || 'Error al capturar email');
+        toast.error(result.message || 'Error al capturar email');
+      }
+    } catch (err) {
+      console.error('Error:', err);
+      setError('Error al procesar tu solicitud');
+      toast.error('Error al procesar tu solicitud');
+    }
+  };
+
+  const handleClose = () => {
+    if (!captureLead.isPending && !isSubmitted) {
+      setEmail('');
+      setName('');
+      setError('');
+      setIsSubmitted(false);
+      onClose();
+    }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
         {!isSubmitted ? (
           <>
@@ -63,11 +83,26 @@ export default function EmailCaptureModal({
                 Acceso Inmediato
               </DialogTitle>
               <DialogDescription className="text-base mt-2">
-                Ingresa tu email para completar tu compra y recibir acceso al programa Bio-Audit Manager
+                Ingresa tu información para completar tu compra y recibir acceso al programa Bio-Audit Manager
               </DialogDescription>
             </DialogHeader>
 
             <form onSubmit={handleSubmit} className="space-y-4 py-4">
+              <div className="space-y-2">
+                <label htmlFor="name" className="text-sm font-medium text-primary">
+                  Nombre (Opcional)
+                </label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Tu nombre"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="border-border focus:border-accent focus:ring-accent"
+                  disabled={captureLead.isPending}
+                />
+              </div>
+
               <div className="space-y-2">
                 <label htmlFor="email" className="text-sm font-medium text-primary">
                   Email Profesional
@@ -81,7 +116,8 @@ export default function EmailCaptureModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-10 border-border focus:border-accent focus:ring-accent"
-                    disabled={isLoading}
+                    disabled={captureLead.isPending}
+                    required
                   />
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
@@ -99,9 +135,16 @@ export default function EmailCaptureModal({
               <Button
                 type="submit"
                 className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-2"
-                disabled={isLoading}
+                disabled={captureLead.isPending}
               >
-                {isLoading ? 'Procesando...' : 'Continuar a Pago'}
+                {captureLead.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Procesando...
+                  </>
+                ) : (
+                  'Continuar a Pago'
+                )}
               </Button>
 
               <p className="text-xs text-muted-foreground text-center">

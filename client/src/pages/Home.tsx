@@ -1,17 +1,19 @@
 import { useState } from 'react';
+import { useAuth } from '@/_core/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import EmailCaptureModal from '@/components/EmailCaptureModal';
 import { CheckCircle, TrendingUp, Users, Zap } from 'lucide-react';
 
 export default function Home() {
+  // The userAuth hooks provides authentication state
+  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
+  let { user, loading, error, isAuthenticated, logout } = useAuth();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPrice] = useState('27');
 
-  const handleEmailSubmitted = (email: string) => {
-    console.log('Email capturado:', email);
-    window.location.href = 'https://buy.stripe.com/example';
-  };
+
 
   return (
     <div className="min-h-screen bg-white">
@@ -279,7 +281,6 @@ export default function Home() {
       <EmailCaptureModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onEmailSubmitted={handleEmailSubmitted}
         price={selectedPrice}
       />
     </div>
