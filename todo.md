@@ -18,7 +18,10 @@
 - [x] Tests para el job de email
 
 ## Características Futuras
-- [ ] Dashboard de leads con métricas
+- [x] Deshabilitar redirección a Stripe temporalmente
+- [x] Configurar Gmail App Password
+- [x] Dashboard de leads con métricas
+- [x] Secuencias personalizadas por origen
 - [ ] Integración real con Stripe para pagos
 - [ ] Sistema de seguimiento de conversiones
 - [ ] Automatización de respuestas basadas en comportamiento

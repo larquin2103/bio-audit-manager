@@ -48,10 +48,11 @@ export default function EmailCaptureModal({
         // Guardar email en localStorage para referencia
         localStorage.setItem('bioAuditEmail', email);
 
-        // Redirigir a Stripe después de 2 segundos
+        // Redirección a Stripe deshabilitada temporalmente
+        // Mostrar mensaje de confirmación por 3 segundos
         setTimeout(() => {
-          window.location.href = `https://buy.stripe.com/example?email=${encodeURIComponent(email)}`;
-        }, 2000);
+          handleClose();
+        }, 3000);
       } else {
         setError(result.message || 'Error al capturar email');
         toast.error(result.message || 'Error al capturar email');
@@ -157,7 +158,10 @@ export default function EmailCaptureModal({
             <CheckCircle className="h-16 w-16 text-accent mb-4" />
             <h3 className="text-xl font-bold text-primary mb-2">¡Email Confirmado!</h3>
             <p className="text-center text-secondary-foreground mb-4">
-              Redirigiendo a la página de pago...
+              Tu email ha sido capturado exitosamente.
+            </p>
+            <p className="text-center text-sm text-muted-foreground">
+              Recibirás una secuencia de emails de bienvenida en los próximos 7 días.
             </p>
           </div>
         )}

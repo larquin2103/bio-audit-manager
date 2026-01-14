@@ -292,3 +292,15 @@ export function getEmailTemplate(templateId: string): EmailTemplate | undefined 
 export function getEmailsByOrder(): EmailTemplate[] {
   return [...emailSequences].sort((a, b) => a.order - b.order);
 }
+
+export const sequencesBySource: Record<string, EmailTemplate[]> = {
+  website: emailSequences,
+  instagram: emailSequences,
+  facebook: emailSequences,
+  email: emailSequences,
+  referral: emailSequences,
+};
+
+export function getSequenceBySource(source: string): EmailTemplate[] {
+  return sequencesBySource[source] || emailSequences;
+}
